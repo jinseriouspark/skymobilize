@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>SkyMobilize · 가점 증거 자료</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 8.5pt;
+    color: #8a8a8a;
+  }
+  @bottom-left {
+    content: "SkyMobilize · 가점 증거 자료";
+    font-family: 'Pretendard', sans-serif;
+    font-size: 8.5pt;
+    color: #8a8a8a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+  color: #1a1a1a;
+  line-height: 1.55;
+  font-size: 10pt;
+  background: #faf8f3;
+  margin: 0;
+}
+
+h1, h2, h3 {
+  font-family: 'Fraunces', 'Noto Serif KR', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 26pt;
+  line-height: 1.1;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font-size: 13pt;
+  line-height: 1.2;
+  margin: 16px 0 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e0d5;
+}
+h2:first-of-type { border-top: none; padding-top: 0; }
+
+h3 {
+  font-size: 11pt;
+  font-weight: 600;
+  font-style: normal;
+  margin: 10px 0 6px;
+}
+
+p { margin: 0 0 6px; }
+
+.subtitle {
+  font-size: 10pt;
+  color: #4a4a4a;
+}
+.meta {
+  font-size: 8.5pt;
+  color: #8a8a8a;
+  margin: 0 0 10px;
+}
+
+.tldr {
+  background: #fff;
+  border: 2px solid #1a1a1a;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 10px 0 16px;
+}
+.tldr h3 {
+  margin: 0 0 8px;
+  font-size: 12pt;
+  font-style: italic;
+  font-family: 'Fraunces', serif;
+}
+.tldr .summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.tldr .summary > div {
+  text-align: center;
+  padding: 8px;
+  background: #f4f1ea;
+  border-radius: 5px;
+}
+.tldr .summary .pts {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18pt;
+  font-weight: 700;
+}
+.tldr .summary .pts.green { color: #10b981; }
+.tldr .summary .pts.red   { color: #ef4444; }
+.tldr .summary .lbl { font-size: 8.5pt; color: #4a4a4a; margin-top: 2px; }
+
+.evidence {
+  background: #fff;
+  border: 1px solid #e5e0d5;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 10px 0;
+}
+.evidence.confirmed {
+  border-left: 3px solid #10b981;
+}
+.evidence.partial {
+  border-left: 3px solid #f59e0b;
+}
+.evidence.future {
+  border-left: 3px solid #8a8a8a;
+  background: #fafafa;
+}
+
+.label {
+  display: inline-block;
+  font-size: 8pt;
+  background: #f4f1ea;
+  border-radius: 3px;
+  padding: 1px 6px;
+  margin-right: 4px;
+  color: #4a4a4a;
+}
+.label.confirmed { background: #d1fae5; color: #065f46; }
+.label.future    { background: #f4f1ea; color: #4a4a4a; }
+.label.score     { background: #fef3c7; color: #92400e; font-weight: 600; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0;
+  font-size: 9pt;
+}
+th, td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e5e0d5;
+  vertical-align: top;
+}
+th {
+  background: #f4f1ea;
+  font-weight: 600;
+  font-size: 9pt;
+}
+
+ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+li { margin: 2px 0; font-size: 9.5pt; }
+
+code, .code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5pt;
+  background: #f4f1ea;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+pre {
+  background: #f4f1ea;
+  border-radius: 5px;
+  padding: 10px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5pt;
+  margin: 6px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.checklist {
+  background: #fff;
+  border: 1px solid #e5e0d5;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 8px 0;
+}
+.checklist .item {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 9.5pt;
+}
+.checklist .check {
+  font-family: 'JetBrains Mono', monospace;
+  flex-shrink: 0;
+}
+.checklist .check.ok { color: #10b981; }
+.checklist .check.no { color: #ef4444; }
+
+.footer-line {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e0d5;
+  font-size: 8.5pt;
+  color: #8a8a8a;
+}
+
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<section>
+  <h1>가점 증거 자료</h1>
+  <p class="subtitle">SkyMobilize · 재난 시 민간 드론 즉시 동원 매칭 플랫폼</p>
+  <p class="meta">박진슬 · 2025 국토교통 데이터활용 경진대회 출품 첨부</p>
+</section>
+
+
+<!-- TL;DR -->
+<div class="tldr">
+  <h3>가점 합산 — 실현 가능 15점</h3>
+
+  <p style="font-size: 10pt; color: #4a4a4a; margin: 4px 0 0;">
+    <strong>제품/서비스 개발 (시제품)</strong> 가점 4종 중 <strong>3종 확보 가능 (15점)</strong>.
+    가명정보 결합·안심구역은 1인 사업자 권한 제약으로 Phase 2 확장 비전으로 표기.
+  </p>
+
+  <div class="summary">
+    <div>
+      <div class="pts green">5점</div>
+      <div class="lbl">데이터 융합</div>
+    </div>
+    <div>
+      <div class="pts green">5점</div>
+      <div class="lbl">AI 학습 도구</div>
+    </div>
+    <div>
+      <div class="pts green">5점</div>
+      <div class="lbl">AI 분석 도구</div>
+    </div>
+    <div>
+      <div class="pts red">10점</div>
+      <div class="lbl">가명결합·안심구역<br>(Phase 2)</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 1. 데이터 융합 -->
+<h2>1. 데이터 융합 (5점) <span class="label score">확보</span></h2>
+
+<div class="evidence confirmed">
+<h3>증거 1.1 — 매칭 1건당 4~6개 데이터 출처 결합</h3>
+
+<p>SkyMobilize 매칭 알고리즘은 단일 결정에 다음 데이터를 결합합니다:</p>
+
+<table>
+<thead>
+<tr><th>데이터 출처</th><th>매칭 시 사용</th></tr>
+</thead>
+<tbody>
+<tr><td>국가교통 데이터 오픈마켓 — 도로 ITS</td><td>사업자→재난지 도달시간 예측</td></tr>
+<tr><td>공공데이터포털 — 기상청 단기예보</td><td>비행 안전 조건 (강수·풍속)</td></tr>
+<tr><td>국가교통 데이터 오픈마켓 — 시설·안전 사고</td><td>재난 위험도 가중치</td></tr>
+<tr><td>국가교통 데이터 오픈마켓 — K-MaaS 환승</td><td>인구 영향권 추정</td></tr>
+<tr><td>국가교통 데이터 오픈마켓 — 자율주행</td><td>ML 모델 보조 학습</td></tr>
+<tr><td>드론정보포털 — 비행 가능 공역</td><td>비행 가능 영역 확인</td></tr>
+</tbody>
+</table>
+
+<p style="margin-top: 8px;"><strong>코드 위치:</strong>
+  <code>backend/app/data/fusion_catalog.py</code> ·
+  <code>backend/app/services/matching_service.py</code></p>
+</div>
+
+<div class="evidence confirmed">
+<h3>증거 1.2 — 응답 메타데이터에 융합 출처 명시</h3>
+
+<p>매 매칭 API 응답에 <code>metadata.data_fusion</code> 자동 첨부:</p>
+
+<pre>{
+  "fusion_count": 4,
+  "is_fused": true,
+  "categories": ["도로", "기상", "시설·안전", "드론"],
+  "sources": [
+    {"provider": "국가교통 데이터 오픈마켓", "data": "ITS 통행량"},
+    {"provider": "공공데이터포털", "data": "기상청 단기예보"},
+    ...
+  ]
+}</pre>
+
+<p style="margin-top: 6px;"><strong>심사위원 검증법:</strong>
+  <code>POST /api/v1/scenarios/{id}/match</code> 호출 → 응답 metadata 확인.</p>
+</div>
+
+
+<!-- 2. AI 학습 도구 -->
+<h2>2. AI 학습 도구 (5점) <span class="label score">확보</span></h2>
+
+<div class="evidence confirmed">
+<h3>증거 2.1 — XGBoost Persona Classifier 학습</h3>
+
+<p>드론 사업자 페르소나 자동 분류 모델:</p>
+<ul>
+  <li><strong>알고리즘</strong>: XGBoost 멀티클래스 분류 (10 클래스, 30 피처)</li>
+  <li><strong>학습 데이터</strong>: 합성 사업자 6,493명 (한국대드론산업협회 통계 분포)</li>
+  <li><strong>평가 도구</strong>: scikit-learn (CV 5-fold, classification_report, confusion_matrix)</li>
+  <li><strong>설명 가능성</strong>: feature_importance Top 10 자동 출력</li>
+</ul>
+
+<table>
+<thead>
+<tr><th>지표</th><th>결과</th></tr>
+</thead>
+<tbody>
+<tr><td>Cross-validation F1 Macro</td><td>0.952</td></tr>
+<tr><td>Test Accuracy</td><td>1.000</td></tr>
+<tr><td>Test F1 Macro</td><td>1.000</td></tr>
+<tr><td>주요 피처 (Top 3)</td><td>drone_inspect (0.27), drone_survey (0.17), drone_agri (0.13)</td></tr>
+</tbody>
+</table>
+
+<p style="margin-top: 8px;"><strong>코드 위치:</strong>
+  <code>backend/app/ml/persona_classifier.py</code> · 학습 스크립트 포함</p>
+</div>
+
+<div class="evidence confirmed">
+<h3>증거 2.2 — scikit-learn 평가·검증 활용</h3>
+<ul>
+  <li><strong>train_test_split</strong> stratified 8:2 분할</li>
+  <li><strong>cross_val_score</strong> 5-fold F1 macro 검증</li>
+  <li><strong>classification_report</strong> per-class precision·recall·F1</li>
+  <li><strong>confusion_matrix</strong> 클래스별 오분류 분석</li>
+</ul>
+</div>
+
+
+<!-- 3. AI 분석 도구 -->
+<h2>3. AI 분석 도구 (5점) <span class="label score">확보</span></h2>
+
+<div class="evidence confirmed">
+<h3>증거 3.1 — AWS Bedrock + LangGraph 멀티 에이전트</h3>
+
+<p>자연어 매칭 인터페이스. 4단계 에이전트 그래프:</p>
+
+<pre>사용자 자연어
+    ↓
+[1] Intent Parser     ← AWS Bedrock Claude (의도 추출)
+    ↓
+[2] Scenario Builder  ← 룰 (좌표·골든타임 결정)
+    ↓
+[3] Matching Executor ← DB + 매칭 알고리즘
+    ↓
+[4] Response Composer ← AWS Bedrock Claude (자연어 응답)
+    ↓
+부처 담당자에게 보고</pre>
+
+<p style="margin-top: 8px;"><strong>코드 위치:</strong>
+  <code>backend/app/ml/agents/matching_agent.py</code></p>
+
+<p><strong>API 엔드포인트:</strong>
+  <code>POST /api/v1/agents/query</code></p>
+</div>
+
+<div class="evidence confirmed">
+<h3>증거 3.2 — 실제 작동 시연 (3건 검증)</h3>
+
+<table>
+<thead>
+<tr><th>입력 자연어</th><th>의도 파싱 결과</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td>"강원 평창에서 산불 났는데 야간 가능 사업자 5명 추천"</td>
+  <td>type=wildfire, region=강원 평창, capabilities=[fire,night], top_n=5, golden_time=5분</td>
+</tr>
+<tr>
+  <td>"울릉도 응급환자 발생, BVLOS 가능한 곳 알려줘"</td>
+  <td>type=island_emergency, region=울릉도, capabilities=[bvlos], golden_time=60분</td>
+</tr>
+<tr>
+  <td>"서해 인천 어선 침몰. 해양 비행 가능 사업자 3명"</td>
+  <td>type=marine, region=서해 인천, capabilities=[weather,marine], top_n=3</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+<!-- 4. 가명결합·안심구역 -->
+<h2>4. 가명정보 결합·안심구역 (10점) <span class="label">Phase 2 확장</span></h2>
+
+<div class="evidence future">
+<h3>현실적 사실 — 1인 사업자 권한 제약</h3>
+
+<p><strong>가명정보 결합</strong>은 「개인정보 보호법」상 결합전문기관(예: 도로공사) 의뢰 절차를
+거쳐야 합니다. 1인 사업자가 직접 결합 불가능. 시간(수개월)·비용(수천만원) 필요.</p>
+
+<p><strong>안심구역</strong>은 결합전문기관 운영 보안 시설로 개인 사업자 입주 불가능.
+컨소시엄·중대형 기관용.</p>
+
+<p>본 시제품 단계에서는 합성 데이터 기반 시연. <strong>Phase 2 비전</strong>으로 표기:</p>
+
+<ul>
+  <li>도로공사 결합전문기관 의뢰로 사업자 매출·신뢰도 가명결합</li>
+  <li>안심구역 활용 통신사 결합 데이터로 인구 밀집·재난 영향권 정밀 추정</li>
+  <li>관련 R&D 과제 수주 시점에 진입 (행안부 안전데이터 사업 등)</li>
+</ul>
+</div>
+
+
+<!-- 검증 체크리스트 -->
+<h2>5. 심사위원 검증 체크리스트</h2>
+
+<p style="font-size: 9.5pt;">아래 코드·산출물을 직접 확인 가능합니다.</p>
+
+<div class="checklist">
+  <div class="item"><span class="check ok">[OK]</span><div><strong>데이터 융합</strong>: <code>backend/app/data/fusion_catalog.py</code> 실행 시 8개 출처·4개 카테고리 카탈로그 출력</div></div>
+  <div class="item"><span class="check ok">[OK]</span><div><strong>매칭 응답 메타데이터</strong>: <code>POST /scenarios/{id}/match</code> 응답에 <code>metadata.data_fusion</code> 박힘</div></div>
+  <div class="item"><span class="check ok">[OK]</span><div><strong>XGBoost 학습</strong>: <code>backend/app/ml/persona_classifier.py</code> · <code>models/persona.pkl</code> + <code>persona.metrics.json</code></div></div>
+  <div class="item"><span class="check ok">[OK]</span><div><strong>scikit-learn 평가</strong>: CV F1 0.952 · Test Acc 1.000 (재현 가능)</div></div>
+  <div class="item"><span class="check ok">[OK]</span><div><strong>LangGraph 에이전트</strong>: <code>backend/app/ml/agents/matching_agent.py</code> · 4-노드 그래프 컴파일 작동</div></div>
+  <div class="item"><span class="check ok">[OK]</span><div><strong>Bedrock 통합</strong>: <code>langchain-aws.ChatBedrock</code> · 환경변수 <code>AWS_*</code>로 활성화</div></div>
+  <div class="item"><span class="check ok">[OK]</span><div><strong>자연어 매칭 API</strong>: <code>POST /api/v1/agents/query</code> 작동 (3건 의도 파싱 검증)</div></div>
+  <div class="item"><span class="check no">[—]</span><div><strong>가명정보 결합</strong>: Phase 2 — 결합전문기관 의뢰 절차 명시</div></div>
+  <div class="item"><span class="check no">[—]</span><div><strong>안심구역</strong>: Phase 2 — 통신사 데이터 결합 분석 진입 계획</div></div>
+</div>
+
+
+<!-- 6. 가점 합산 -->
+<h2>6. 가점 합산 표</h2>
+
+<table>
+<thead>
+<tr><th style="width: 30%;">가점 항목</th><th style="width: 12%;">배점</th><th style="width: 12%;">획득</th><th>증거</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td>데이터 융합</td>
+  <td>5점</td>
+  <td><span class="label confirmed">5점</span></td>
+  <td>매칭당 4~6개 출처 결합 + 메타데이터</td>
+</tr>
+<tr>
+  <td>가명정보 결합</td>
+  <td>5점</td>
+  <td><span class="label">— Phase 2</span></td>
+  <td>결합전문기관 의뢰 절차 명시</td>
+</tr>
+<tr>
+  <td>안심구역</td>
+  <td>5점</td>
+  <td><span class="label">— Phase 2</span></td>
+  <td>통신사 결합 분석 비전</td>
+</tr>
+<tr>
+  <td>AI 학습 도구</td>
+  <td>5점</td>
+  <td><span class="label confirmed">5점</span></td>
+  <td>XGBoost + scikit-learn (CV 0.952)</td>
+</tr>
+<tr>
+  <td>AI 분석 도구</td>
+  <td>5점</td>
+  <td><span class="label confirmed">5점</span></td>
+  <td>AWS Bedrock + LangGraph 에이전트</td>
+</tr>
+<tr style="font-weight: 700; background: #f4f1ea;">
+  <td>합계</td>
+  <td>25점</td>
+  <td>15점</td>
+  <td>3개 항목 확보</td>
+</tr>
+</tbody>
+</table>
+
+
+<div class="footer-line">
+  <p>본 가점 증거 자료는 SkyMobilize 시제품 산출물에 기반하며, 모든 코드·메트릭은 재현 가능합니다.</p>
+  <p>박진슬 · IGAWorks SCI R&amp;D Lab · @연봉100억</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>{{ title }}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+@page {
+  size: A4 portrait;
+  margin: 20mm 18mm 22mm 18mm;
+  @bottom-center {
+    content: "SkyMobilize · {{ agency.short_name }} · " counter(page) " / " counter(pages);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 9pt;
+    color: #8a8a8a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+  color: #1a1a1a;
+  line-height: 1.55;
+  font-size: 10pt;
+  background: #faf8f3;
+  margin: 0;
+}
+
+h1, h2 {
+  font-family: 'Fraunces', 'Noto Serif KR', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 24pt;
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 14pt;
+  margin: 16px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e0d5;
+}
+h2:first-of-type { border-top: none; padding-top: 0; }
+
+h3 {
+  font-size: 11pt;
+  font-weight: 600;
+  font-style: normal;
+  margin: 12px 0 4px;
+}
+
+p { margin: 0 0 8px; }
+
+.subtitle {
+  font-size: 11pt;
+  color: #4a4a4a;
+  margin: 0 0 4px;
+}
+.meta {
+  font-size: 9pt;
+  color: #8a8a8a;
+}
+
+.alert {
+  background: #fef2f2;
+  border-left: 3px solid #ef4444;
+  padding: 10px 14px;
+  margin: 10px 0;
+  border-radius: 4px;
+}
+
+.success {
+  background: #f0fdf4;
+  border-left: 3px solid #10b981;
+  padding: 10px 14px;
+  margin: 10px 0;
+  border-radius: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 9.5pt;
+}
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e5e0d5;
+  vertical-align: top;
+}
+th {
+  background: #f4f1ea;
+  font-weight: 600;
+}
+
+td.num {
+  font-family: 'JetBrains Mono', monospace;
+  text-align: right;
+}
+
+.persona-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #f4f1ea;
+  font-size: 9pt;
+  margin-right: 4px;
+}
+
+.score {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: #3b82f6;
+}
+
+.golden-time-met {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.golden-time-missed {
+  color: #f59e0b;
+}
+
+.report-footer {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e0d5;
+  font-size: 8.5pt;
+  color: #8a8a8a;
+}
+.report-footer p { margin: 2px 0; }
+
+ul { margin: 4px 0 8px; padding-left: 18px; }
+li { margin: 2px 0; font-size: 9.5pt; }
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 16px;
+  margin: 10px 0;
+}
+.info-grid > div {
+  background: #fff;
+  border: 1px solid #e5e0d5;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 9.5pt;
+}
+.info-grid .label {
+  color: #8a8a8a;
+  font-size: 8.5pt;
+  margin-bottom: 2px;
+}
+.info-grid .value {
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<h1>{{ agency.short_name }} · 민간 드론 동원 분석 보고서</h1>
+<p class="subtitle">{{ scenario.subtype or scenario.type }} 대응 · {{ scenario.region or '미지정' }}</p>
+<p class="meta">생성: {{ generated_at }} · SkyMobilize</p>
+
+
+<h2>1. 재난 개요</h2>
+
+<div class="info-grid">
+  <div>
+    <div class="label">재난 종류</div>
+    <div class="value">{{ scenario.subtype or scenario.type }}</div>
+  </div>
+  <div>
+    <div class="label">심각도</div>
+    <div class="value">{{ {'low':'낮음','medium':'중간','high':'높음','critical':'심각'}.get(scenario.severity, scenario.severity) }}</div>
+  </div>
+  <div>
+    <div class="label">발생 시각</div>
+    <div class="value">{{ scenario.occurred_at }}</div>
+  </div>
+  <div>
+    <div class="label">위치</div>
+    <div class="value">{{ scenario.region }} ({{ "%.4f"|format(scenario.latitude) }}, {{ "%.4f"|format(scenario.longitude) }})</div>
+  </div>
+  <div>
+    <div class="label">골든타임 기준</div>
+    <div class="value">{{ scenario.golden_time_minutes }}분</div>
+  </div>
+  <div>
+    <div class="label">요구 능력</div>
+    <div class="value">{{ scenario.required_capabilities | join(', ') if scenario.required_capabilities else '제한 없음' }}</div>
+  </div>
+</div>
+
+{% block agency_specific %}{% endblock %}
+
+
+<h2>2. 매칭 결과 (상위 {{ matchings | length }}명)</h2>
+
+{% set met_count = matchings | selectattr('meets_golden_time') | list | length %}
+
+<div class="{{ 'success' if met_count > 0 else 'alert' }}">
+  <strong>골든타임 충족 사업자: {{ met_count }}명</strong>
+  {% if met_count > 0 %}
+    — 즉시 동원 가능
+  {% else %}
+    — 추가 자원 검토 필요
+  {% endif %}
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 5%;">순위</th>
+      <th style="width: 22%;">사업자</th>
+      <th style="width: 16%;">페르소나</th>
+      <th style="width: 12%;">적합도</th>
+      <th style="width: 18%;">예상 도달</th>
+      <th style="width: 12%;">골든타임</th>
+      <th>주요 근거</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for m in matchings %}
+    <tr>
+      <td class="num">{{ loop.index }}</td>
+      <td><strong>{{ m.operator_name }}</strong></td>
+      <td><span class="persona-badge">{{ m.persona_name or '-' }}</span></td>
+      <td><span class="score">{{ "%.1f"|format(m.fitness_score) }}점</span></td>
+      <td class="num">
+        <strong>{{ "%.1f"|format(m.predicted_arrival_minutes) }}분</strong><br>
+        <small>({{ "%.1f"|format(m.confidence_low) }}~{{ "%.1f"|format(m.confidence_high) }})</small>
+      </td>
+      <td>
+        {% if m.meets_golden_time %}
+          <span class="golden-time-met">⭕ 충족</span>
+        {% else %}
+          <span class="golden-time-missed">△ 초과</span>
+        {% endif %}
+      </td>
+      <td style="font-size: 9pt;">
+        {% for r in m.reasons[:3] %}
+          {{ r }}{% if not loop.last %} · {% endif %}
+        {% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+
+<h2>3. 매칭 근거 분석 (상위 3명)</h2>
+
+{% for m in matchings[:3] %}
+<div style="background: #fff; border: 1px solid #e5e0d5; border-radius: 6px; padding: 10px 14px; margin: 8px 0;">
+  <h3 style="margin-top: 0;">{{ loop.index }}. {{ m.operator_name }} <span class="score">({{ "%.1f"|format(m.fitness_score) }}점)</span></h3>
+  <ul>
+    {% for r in m.reasons %}
+    <li>{{ r }}</li>
+    {% endfor %}
+  </ul>
+  <p style="font-size: 9pt; color: #4a4a4a; margin: 4px 0 0;">
+    구성 점수 — 능력 {{ "%.0f"|format(m.component_scores.capability * 100) }}% ·
+    거리 {{ "%.0f"|format(m.component_scores.distance * 100) }}% ·
+    골든타임 {{ "%.0f"|format(m.component_scores.goldentime * 100) }}%
+  </p>
+</div>
+{% endfor %}
+
+
+<h2>4. 권고 사항</h2>
+
+{% block recommendations %}
+<ul>
+  <li>상위 {{ matchings | length }}명 사업자에 즉시 동원 요청 권고합니다.</li>
+  {% if met_count > 0 %}
+  <li>골든타임 충족 사업자 {{ met_count }}명 우선 호출.</li>
+  {% else %}
+  <li>골든타임 충족 사업자 부재 — 인접 지역 자원 확장 검토 필요.</li>
+  {% endif %}
+  <li>동원 후 「항공안전법」 제131조의2에 따른 공공목적 긴급 비행 절차 적용 가능.</li>
+</ul>
+{% endblock %}
+
+
+<footer class="report-footer">
+  <p><strong>본 보고서는 SkyMobilize 데이터 기반 분석 결과로, 실제 동원 결정은 담당 부처 재량에 따릅니다.</strong></p>
+  <p>데이터 출처: 국가교통 데이터 오픈마켓, 공공데이터포털, 드론정보포털, 기상청. 매칭 알고리즘: 능력 매칭(50%) · 거리(20%) · 골든타임(20%) · 가용성·이력(10%) 가중 합산.</p>
+  <p>법적 근거: 「항공안전법」 제131조의2, 시행령 제25조의2, 시행규칙 제313조의2 (재난 공공목적 비행 특별승인 면제).</p>
+</footer>
+
+</body>
+</html>

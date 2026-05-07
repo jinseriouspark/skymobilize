@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html, body {
+    background: #05060a;
+    color: #e6edf6;
+  }
+
+  body {
+    font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(ellipse 100% 60% at 50% 0%, rgba(74, 163, 255, 0.06), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 80% 100%, rgba(16, 255, 161, 0.04), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  /* Bloomberg-style grid background option */
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(74, 163, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74, 163, 255, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .bg-grid-fine {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  /* 모노 + tabular nums for cockpit numbers */
+  .num {
+    font-family: var(--font-mono), 'JetBrains Mono', monospace;
+    font-feature-settings: 'tnum', 'zero';
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #1f2430; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2a3142; }
+
+  /* Selection */
+  ::selection {
+    background: rgba(74, 163, 255, 0.3);
+    color: #e6edf6;
+  }
+}
+
+@layer utilities {
+  /* 글로우 텍스트 */
+  .glow-danger { text-shadow: 0 0 12px rgba(255, 59, 74, 0.6); }
+  .glow-match  { text-shadow: 0 0 12px rgba(16, 255, 161, 0.55); }
+  .glow-drone  { text-shadow: 0 0 12px rgba(74, 163, 255, 0.55); }
+  .glow-asset  { text-shadow: 0 0 12px rgba(255, 216, 74, 0.5); }
+
+  /* 라벨 (Bloomberg 마이크로 라벨) */
+  .label-micro {
+    font-family: var(--font-mono), monospace;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #5a6478;
+  }
+
+  /* 스캔라인 오버레이 */
+  .scanlines::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      rgba(255, 255, 255, 0.012) 2px,
+      rgba(255, 255, 255, 0.012) 3px
+    );
+  }
+
+  /* 코너 마크 (콕핏 모서리 장식) */
+  .corner-marks {
+    position: relative;
+  }
+  .corner-marks::before,
+  .corner-marks::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgba(74, 163, 255, 0.5);
+  }
+  .corner-marks::before {
+    top: -1px; left: -1px;
+    border-top: 1px solid; border-left: 1px solid;
+  }
+  .corner-marks::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 1px solid; border-right: 1px solid;
+  }
+
+  /* Caret blink for console */
+  .caret::after {
+    content: '▊';
+    margin-left: 2px;
+    animation: blink 1s steps(2, start) infinite;
+    color: #10ffa1;
+  }
+}

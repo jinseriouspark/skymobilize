@@ -1,0 +1,88 @@
+# =====================================
+#   SkyMobilize · .gitignore
+# =====================================
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+
+# === Secrets ===
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.local.example
+
+# === Node / Next.js ===
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts.bak
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# venv
+.venv/
+venv/
+env/
+ENV/
+
+# === Logs ===
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# === IDE ===
+.idea/
+.vscode/
+!.vscode/settings.example.json
+*.iml
+
+# === DB / data ===
+*.sqlite
+*.sqlite3
+*.db
+backend/local.db
+
+# === Large raw data (다운로드 링크는 README) ===
+data/*.zip
+data/*.shp
+data/*.csv
+data/*.parquet
+data/raw/
+data/cache/
+
+# === Reports / generated ===
+reports/
+backend/reports/
+*.pdf
+!docs/**/*.pdf
+
+# === Build artifacts ===
+dist/
+build/
+*.tar.gz
+
+# === Misc ===
+.cache/
+.tmp/
+tmp/
+
+# === 옛 작업 백업 ===
+skymobilize_w3_part1/
+
+# Claude/Cursor caches
+.claude/
+.cursor/
