@@ -1,168 +1,134 @@
-# SkyMobilize · W2 풀스택 패키지
+# SkyMobilize
 
-> **W2 작업 완성**. 백엔드 17개 API 엔드포인트 + 매칭 알고리즘 + PDF 보고서 자동 생성 + 22개 단위 테스트 통과.
+> **재난 대응 민간 드론 즉시 동원 매칭 콕핏**
+> 전국 사업자 6,493명 풀 → 골든타임 안에 매칭 → 부처 PDF 보고서 자동 생성
 
----
-
-## 📦 구성
-
-```
-skymobilize_w2/
-├── README.md                                     이 파일
-├── SETUP.md                                      ⭐ 1시간 환경 셋업 가이드
-├── backend/
-│   ├── requirements.txt
-│   ├── migrations/
-│   │   └── 001_init_schema.sql                  PostgreSQL 스키마 (테이블 7 + 시드 16)
-│   ├── app/
-│   │   ├── main.py                              FastAPI 진입점
-│   │   ├── api/
-│   │   │   ├── operators.py                     사업자 등록·조회 (5 endpoints)
-│   │   │   ├── scenarios.py                     재난 시나리오 (4)
-│   │   │   ├── matching.py                      ⭐ 매칭 알고리즘 (1)
-│   │   │   ├── mobilizations.py                 동원 + 부처 (3 + 2)
-│   │   │   └── reports.py                       PDF 보고서 (2)
-│   │   ├── services/
-│   │   │   └── matching_service.py              ⭐ 검증된 매칭 알고리즘
-│   │   ├── db/
-│   │   │   ├── models.py                        SQLAlchemy 모델 6개
-│   │   │   └── session.py                       async DB 세션
-│   │   └── templates/
-│   │       └── base.html                        ⭐ WeasyPrint 부처 보고서 양식
-│   └── tests/
-│       ├── test_matching_service.py             12 테스트 PASS
-│       └── test_persona_classification.py       10 테스트 PASS
-└── scripts/
-    └── generate_synthetic_data.py               ⭐ 6,493명 + 분포 검증 ±2%
-```
+[![status](https://img.shields.io/badge/status-W3-success)]() [![next](https://img.shields.io/badge/Next.js-14-black)]() [![fastapi](https://img.shields.io/badge/FastAPI-0.115-009688)]() [![claude](https://img.shields.io/badge/Claude-Sonnet%204.6-D77757)]()
 
 ---
 
-## ✅ W2 검증 완료 항목
+## 🌐 라이브
 
-| 항목 | 결과 |
+| | |
 |---|---|
-| PostgreSQL 스키마 SQL 파싱 | 29 statement ✅ |
-| 합성 데이터 6,493명 생성 + 분포 검증 | 지역·규모 ±2% ✅ |
-| 합성 INSERT SQL 6,503개 PostgreSQL 문법 | 통과 ✅ |
-| SQLAlchemy 모델 6개 | import OK ✅ |
-| **FastAPI 라우트 17개 등록** | OK ✅ |
-| **매칭 알고리즘 단위 테스트** | **12/12 PASS** ✅ |
-| **페르소나 분류 룰 단위 테스트** | **10/10 PASS** ✅ |
-| **PDF 부처 보고서 렌더링** | **61KB 2페이지 ✅** |
+| **데모** | _배포 후 채워질 자리_ — `https://skymobilize.vercel.app` |
+| **API** | _배포 후_ — `https://skymobilize-backend.onrender.com/docs` |
+| **시연 영상** | _녹화 후_ |
 
 ---
 
-## 🔌 API 엔드포인트 17개
+## 🎯 한 줄
 
-### Operators (사업자) — 5개
-- `POST   /api/v1/operators` 사업자 등록 + 자동 페르소나 분류
-- `GET    /api/v1/operators` 목록 (지역·페르소나·능력 필터)
-- `GET    /api/v1/operators/{id}` 상세
-- `PATCH  /api/v1/operators/{id}` 수정 (능력 변경 시 페르소나 재분류)
-- `DELETE /api/v1/operators/{id}` 비활성화 (soft delete)
+재난(산불·홍수·해양·도서응급·지진) 발생 즉시,
+**6,493명 민간 드론 사업자 풀**에서
+**거리·역량·골든타임·이력·가용성** 5축 가중 매칭으로 상위 N명 추천 +
+부처 양식 PDF 자동 생성.
 
-### Scenarios (재난) — 4개
-- `POST   /api/v1/scenarios` 재난 시나리오 생성
-- `GET    /api/v1/scenarios` 목록 (status·type 필터)
-- `GET    /api/v1/scenarios/{id}` 상세
-- `PATCH  /api/v1/scenarios/{id}/status` 상태 변경 (resolved/cancelled)
+## 🧠 데이터 융합 + AI
 
-### Matching ⭐ — 1개
-- `POST   /api/v1/scenarios/{id}/match` **재난 ↔ 사업자 매칭 실행**
-
-### Mobilizations (동원) — 3개
-- `POST   /api/v1/mobilizations` 동원 요청
-- `GET    /api/v1/mobilizations` 이력 조회
-- `PATCH  /api/v1/mobilizations/{id}` 상태 변경 (자동 timestamp + 완료 시 이력 증가)
-
-### Agencies (부처) — 2개
-- `GET    /api/v1/agencies` 부처 목록
-- `GET    /api/v1/agencies/{id}` 부처 상세
-
-### Reports (PDF) ⭐ — 2개
-- `POST   /api/v1/reports/generate` **부처 양식 PDF 자동 생성** (WeasyPrint)
-- `GET    /api/v1/reports/{id}/download` PDF 다운로드
+- **데이터 융합 7+ 출처**: 사업자 등록 / 행정구역(2018) / 기상청(KMA) / 한국공항공사 / 페르소나 분류 / 매칭 이력 / 부처 매핑
+- **AI 학습**: 페르소나 분류 룰베이스 + (XGBoost 옵션)
+- **AI 분석**: Claude Sonnet 4.6 + LangGraph 4-노드 (intent → plan → match → respond)
 
 ---
 
-## 🚀 진슬님이 할 일
+## 🖥️ 화면
 
-### 1. 환경 셋업 (1시간) — `SETUP.md`
-- Supabase 프로젝트 생성
-- 스키마 적용
-- 합성 데이터 6,493명 시드
+| 화면 | 핵심 |
+|---|---|
+| `/` | 다크 콕핏 홈 + 라이브 메트릭 + CTA |
+| `/matching` | 좌 시나리오 패널 + **3D 글로브** + 우 매칭 결과 (component_scores 5-bar + ETA 신뢰구간 + Golden Timeline) |
+| `/agents` | 자연어 콘솔 (4-노드 파이프라인 시각화) |
 
-### 2. FastAPI 실행
+디자인: Linear / Vercel / Bloomberg Terminal 계열 다크 콕핏.
+색상 시맨틱: 🔴 재난 / 🟢 매칭 / 🔵 드론 / 🟡 자원
+
+---
+
+## 🛠️ 스택
+
+```
+Frontend  Next.js 14 · Tailwind · Three.js (자체 글로브) · TypeScript
+Backend   FastAPI · SQLAlchemy(async) · LangGraph · Anthropic SDK · WeasyPrint
+DB        PostgreSQL (Supabase 한국 리전)
+Deploy    Vercel(frontend) + Render(backend Docker) + Supabase(DB)
+```
+
+---
+
+## ⚡ 로컬 실행
+
+### 1. DB
+`SETUP.md` 참고 — Supabase 또는 로컬 Postgres에 `backend/migrations/001_init_schema.sql` + `002_seed_data.sql` 적용.
+
+### 2. Backend
 ```bash
 cd backend
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+cp .env.example .env   # 키 채우기 (ANTHROPIC_API_KEY, DATABASE_URL)
+
+# macOS WeasyPrint deps
+brew install pango libffi gdk-pixbuf cairo
+
+DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib \
+  uvicorn app.main:app --reload --port 8000
 ```
 
-### 3. 데모 시나리오 (E2E 테스트)
-
+### 3. Frontend
 ```bash
-# ① 부처 목록
-curl http://localhost:8000/api/v1/agencies
-
-# ② 시나리오 1번 (강원 평창 산불) 매칭
-curl -X POST http://localhost:8000/api/v1/scenarios/1/match \
-  -H "Content-Type: application/json" \
-  -d '{"top_n": 5}'
-
-# ③ 매칭 결과로 PDF 생성
-curl -X POST http://localhost:8000/api/v1/reports/generate \
-  -H "Content-Type: application/json" \
-  -d '{"scenario_id": 1, "top_n": 5}'
-
-# ④ PDF 다운로드 (응답의 download_url)
-curl http://localhost:8000/api/v1/reports/{report_id}/download \
-  -o report.pdf
+cd frontend
+pnpm install
+echo "NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1" > .env.local
+pnpm dev   # http://localhost:3000
 ```
 
-### 4. OpenAPI 문서
-- http://localhost:8000/docs (Swagger UI)
-- http://localhost:8000/redoc
+---
+
+## 🚀 배포
+
+### Frontend → Vercel
+1. Vercel → New Project → **Import** `jinseriouspark/skymobilize`
+2. **Root Directory**: `frontend`
+3. Environment Variables: `NEXT_PUBLIC_API_URL=https://<your-render-url>/api/v1`
+4. Deploy
+
+### Backend → Render
+1. Render → New → **Blueprint** → 이 repo 선택 → `render.yaml` 자동 인식
+2. 환경변수 입력:
+   - `DATABASE_URL` (Supabase Connection string)
+   - `ANTHROPIC_API_KEY`
+   - `KMA_SERVICE_KEY`, `KAA_SERVICE_KEY` (옵션)
+   - `CORS_ORIGINS` (Vercel URL 추가)
+3. Deploy. 첫 빌드 5–8분 (WeasyPrint 시스템 패키지 설치).
+
+### DB → Supabase
+1. https://supabase.com → New Project (Northeast Asia · Seoul)
+2. SQL Editor → `backend/migrations/001_init_schema.sql` 실행
+3. 시드: `cd scripts && python3 generate_synthetic_data.py --count 6493 --output ../backend/migrations/002_seed_data.sql` 후 SQL Editor에 붙여넣기
+4. Settings → Database → **Connection string** 복사 → Render의 `DATABASE_URL`
 
 ---
 
-## 🎬 W2 잔여 (옵션)
+## 📊 매칭 알고리즘
 
-### Phase 1 데모 한정 — 선택
-- ⬜ 매칭 응답 시간 < 3초 측정 (6,493명 기준)
-- ⬜ Persona Classifier ML 모델 학습 (XGBoost)
-- ⬜ Goldentime Predictor ML 모델 학습 (XGBoost 회귀)
+5개 component (각 0~1로 정규화) 가중합:
 
-### W3 (다음 주) — 프론트엔드
-- ⬜ Next.js 화면 3개 (사업자 등록·매칭·대시보드)
-- ⬜ Leaflet 지도
-- ⬜ 데모 시나리오 3건 사전 입력
-- ⬜ 시연 동영상 녹화
+| component | 의미 | 기본 가중치 |
+|---|---|---|
+| `capability` | 시나리오 요구 능력 ∩ 사업자 능력 비율 | 0.30 |
+| `distance` | 사업자 ↔ 사고지점 거리 (가까울수록 ↑) | 0.25 |
+| `goldentime` | 예상 도착 분 vs 골든타임 | 0.25 |
+| `availability` | 사업자 active 상태 | 0.10 |
+| `history` | 과거 미션 수행 이력 | 0.10 |
 
-### W4 (5/22~5/23) — 출품
-- ⬜ 제안서 PDF
-- ⬜ 발표자료 10슬라이드
-- ⬜ 제출
+→ `fitness_score = Σ wᵢ · scoreᵢ × 100`
+
+응답 시간 목표: **< 3초** (6,493명 기준).
 
 ---
 
-## 🛡️ 진슬님이 막히는 부분
+## 📜 라이선스 / 대회
 
-다음 중 하나라도 막히면 즉시 알려주세요:
-
-- Supabase 연결 (DATABASE_URL 형식)
-- 스키마 적용 시 권한 오류
-- 합성 데이터 시드 후 분포 검증
-- FastAPI 실행 시 import 오류
-- 매칭 API 응답 시간 (>3초이면 인덱스 추가)
-- PDF 생성 시 한글 깨짐 (폰트 설정)
-
----
-
-## 📊 핵심 성능 지표
-
-- 매칭 응답 시간: <3초 (6,493명 기준 목표)
-- PDF 생성 시간: <5초
-- API 처리 동시 요청: 100 (Phase 1)
-- DB 사이즈: ~2.3MB (시드 후)
+2026 국토교통 데이터활용 경진대회 출품작
+박진슬 · pressame@gmail.com
