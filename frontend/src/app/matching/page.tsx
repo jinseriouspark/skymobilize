@@ -12,8 +12,10 @@ import {
   type MatchedOperator,
 } from '@/lib/api';
 import {
-  TopBar, Panel, PanelHeader, PanelBody, Badge, Stat, Button, StatusDot,
+  TopBar, Panel, PanelHeader, PanelBody, Badge, Stat, Button, StatusDot, AlertOverlay,
 } from '@/components/cockpit';
+
+type AlertPhase = 'idle' | 'incoming' | 'dispatching' | 'authorized';
 
 const Globe3D = dynamic(() => import('@/components/Globe3D'), {
   ssr: false,
@@ -46,6 +48,7 @@ export default function MatchingPage() {
   const [loading, setLoading] = useState(false);
   const [reportUrl, setReportUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [alertPhase, setAlertPhase] = useState<AlertPhase>('idle');
 
   useEffect(() => {
     getScenarios()
@@ -53,17 +56,29 @@ export default function MatchingPage() {
       .catch((e) => setError(`시나리오 로드 실패: ${e.message}`));
   }, []);
 
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
   async function handleMatch(scenario: Scenario) {
     setSelected(scenario);
     setLoading(true);
     setMatching(null);
     setReportUrl(null);
     setError(null);
+
+    // E. ALERT 시퀀스
+    setAlertPhase('incoming');
+    await sleep(900);
+    setAlertPhase('dispatching');
+
     try {
       const result = await matchScenario(scenario.id, 5);
       setMatching(result);
+      setAlertPhase('authorized');
+      await sleep(1400);
+      setAlertPhase('idle');
     } catch (e: any) {
       setError(`매칭 실패: ${e.message}`);
+      setAlertPhase('idle');
     } finally {
       setLoading(false);
     }
@@ -84,6 +99,12 @@ export default function MatchingPage() {
 
   return (
     <main className="min-h-screen bg-bg-base text-ink-high">
+      <AlertOverlay
+        phase={alertPhase}
+        scenarioLabel={selected ? `${selected.region || ''} · ${TYPE_LABEL[selected.type] || selected.type}` : ''}
+        goldenTime={selected?.golden_time_minutes}
+        matchedCount={matching?.matched_count}
+      />
       <TopBar />
 
       {/* === COMMAND BAR === */}
@@ -280,10 +301,23 @@ export default function MatchingPage() {
                     <Stat label="FUSION" value={matching.metadata.data_fusion.fusion_count} unit="SRC" size="sm" tone="drone" />
                   </div>
 
+                  {/* Golden Time Timeline */}
+                  {selected && (
+                    <GoldenTimeline
+                      goldenTime={selected.golden_time_minutes}
+                      matches={matching.matchings}
+                    />
+                  )}
+
                   {/* Operators */}
                   <div className="space-y-2 max-h-[40vh] overflow-y-auto pr-1">
                     {matching.matchings.map((m, idx) => (
-                      <MatchCard key={m.operator_id} match={m} rank={idx + 1} />
+                      <MatchCard
+                        key={m.operator_id}
+                        match={m}
+                        rank={idx + 1}
+                        goldenTime={selected?.golden_time_minutes || 30}
+                      />
                     ))}
                   </div>
 
@@ -353,39 +387,174 @@ function LegendDot({ tone, label }: { tone: 'danger' | 'match' | 'asset' | 'dron
   );
 }
 
-function MatchCard({ match, rank }: { match: MatchedOperator; rank: number }) {
+const COMPONENT_LABELS: Record<string, string> = {
+  capability: 'CAP',
+  distance: 'DST',
+  goldentime: 'GT',
+  availability: 'AVL',
+  history: 'HIS',
+};
+
+function MatchCard({ match, rank, goldenTime }: {
+  match: MatchedOperator;
+  rank: number;
+  goldenTime: number;
+}) {
   const meets = match.meets_golden_time;
+  const cs = match.component_scores || {};
+  const tone = meets ? 'match' : 'warn';
+
+  // Confidence interval (ETA 신뢰구간) — golden time 대비 위치
+  const maxScale = Math.max(goldenTime * 2, match.confidence_high || match.predicted_arrival_minutes + 5);
+  const eta = match.predicted_arrival_minutes;
+  const cLow = match.confidence_low ?? eta * 0.85;
+  const cHigh = match.confidence_high ?? eta * 1.15;
+  const pct = (v: number) => `${Math.min(100, (v / maxScale) * 100)}%`;
+  const goldenPct = pct(goldenTime);
+
   return (
     <div className={[
       'p-3 border rounded-sm transition-colors',
       'bg-bg-elev hover:bg-bg-hover',
-      meets ? 'border-match/30 hover:border-match/50' : 'border-line hover:border-line-strong',
+      meets ? 'border-match/30 hover:border-match/50' : 'border-asset/30 hover:border-asset/50',
     ].join(' ')}>
-      <div className="flex items-start justify-between mb-2">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-1">
         <div className="flex items-baseline gap-2 min-w-0">
           <span className="num text-[10px] text-ink-low">#{rank.toString().padStart(2, '0')}</span>
           <span className="text-sm text-ink-high font-medium truncate">{match.operator_name}</span>
         </div>
-        <div className={`num font-medium text-base ${meets ? 'text-match glow-match' : 'text-ink-mid'}`}>
+        <div className={`num font-medium text-base ${meets ? 'text-match glow-match' : 'text-asset glow-asset'}`}>
           {match.fitness_score.toFixed(1)}
         </div>
       </div>
-      <div className="flex items-center justify-between text-[11px] mb-2">
-        <span className="text-ink-mid font-mono">{match.persona_name}</span>
-        <div className="flex items-center gap-2">
-          <span className="num text-ink-mid">{match.predicted_arrival_minutes.toFixed(1)}m</span>
-          <Badge tone={meets ? 'match' : 'warn'}>{meets ? 'IN GT' : 'OVER'}</Badge>
+
+      <div className="flex items-center justify-between text-[11px] mb-2.5">
+        <span className="text-ink-mid font-mono truncate">{match.persona_name}</span>
+        <Badge tone={tone}>{meets ? 'IN GT' : 'OVER'}</Badge>
+      </div>
+
+      {/* ETA confidence interval bar (vs golden time) */}
+      <div className="mb-2.5">
+        <div className="flex items-center justify-between mb-1">
+          <span className="label-micro">ETA · CI</span>
+          <span className="num text-[11px] text-ink-mid">
+            {cLow.toFixed(1)}–{cHigh.toFixed(1)}m
+          </span>
+        </div>
+        <div className="relative h-2 bg-bg-base border border-line rounded-sm overflow-hidden">
+          {/* Golden time threshold */}
+          <div
+            className="absolute top-0 bottom-0 w-px bg-danger/70 z-10"
+            style={{ left: goldenPct }}
+            title={`Golden Time ${goldenTime}m`}
+          />
+          {/* Confidence interval */}
+          <div
+            className={`absolute top-0 bottom-0 ${meets ? 'bg-match/30' : 'bg-asset/30'}`}
+            style={{ left: pct(cLow), width: `calc(${pct(cHigh)} - ${pct(cLow)})` }}
+          />
+          {/* ETA point */}
+          <div
+            className={`absolute top-0 bottom-0 w-1 ${meets ? 'bg-match' : 'bg-asset'} -translate-x-1/2`}
+            style={{ left: pct(eta) }}
+          />
+        </div>
+        <div className="flex justify-between mt-0.5">
+          <span className="text-[9px] font-mono text-ink-low">0</span>
+          <span className="text-[9px] font-mono text-danger">GT {goldenTime}m</span>
+          <span className="text-[9px] font-mono text-ink-low">{Math.round(maxScale)}m</span>
         </div>
       </div>
+
+      {/* Component scores 5-bar */}
+      <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-line">
+        {['capability', 'distance', 'goldentime', 'availability', 'history'].map((key) => {
+          const v = cs[key] ?? 0;
+          const high = v >= 0.7;
+          const mid = v >= 0.4;
+          return (
+            <div key={key} className="flex flex-col items-center gap-1">
+              <div className="relative w-full h-8 bg-bg-base border border-line rounded-sm overflow-hidden flex items-end">
+                <div
+                  className={`w-full transition-all ${
+                    high ? 'bg-match' : mid ? 'bg-asset' : 'bg-danger'
+                  }`}
+                  style={{ height: `${Math.round(v * 100)}%`, opacity: 0.7 }}
+                />
+              </div>
+              <span className="text-[9px] font-mono uppercase text-ink-low">
+                {COMPONENT_LABELS[key]}
+              </span>
+              <span className="text-[9px] font-mono num text-ink-mid">
+                {Math.round(v * 100)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Reasons */}
       {match.reasons.length > 0 && (
-        <div className="flex flex-wrap gap-1 pt-1.5 border-t border-line">
-          {match.reasons.slice(0, 3).map((r, i) => (
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-2 mt-2 border-t border-line">
+          {match.reasons.slice(0, 4).map((r, i) => (
             <span key={i} className="text-[10px] font-mono text-ink-low">
               · {r}
             </span>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function GoldenTimeline({ goldenTime, matches }: {
+  goldenTime: number;
+  matches: MatchedOperator[];
+}) {
+  if (!matches.length) return null;
+  const maxEta = Math.max(...matches.map(m => m.predicted_arrival_minutes), goldenTime * 1.5);
+
+  return (
+    <div className="bg-bg-elev border border-line rounded-sm p-3">
+      <div className="flex items-center justify-between mb-2">
+        <span className="label-micro">GOLDEN · TIMELINE</span>
+        <span className="num text-[11px] text-ink-mid">{matches.length} OPS</span>
+      </div>
+      <div className="relative h-12">
+        {/* Track */}
+        <div className="absolute top-1/2 left-0 right-0 h-px bg-line -translate-y-1/2" />
+        {/* GT zone */}
+        <div
+          className="absolute top-1/2 left-0 h-3 bg-match/15 border-y border-match/30 -translate-y-1/2"
+          style={{ width: `${(goldenTime / maxEta) * 100}%` }}
+        />
+        {/* GT marker */}
+        <div
+          className="absolute top-0 bottom-0 w-px bg-danger"
+          style={{ left: `${(goldenTime / maxEta) * 100}%` }}
+        >
+          <span className="absolute -top-1 left-1 text-[9px] font-mono text-danger num whitespace-nowrap">
+            GT {goldenTime}m
+          </span>
+        </div>
+        {/* Match points */}
+        {matches.map((m, i) => {
+          const meets = m.meets_golden_time;
+          return (
+            <div
+              key={m.operator_id}
+              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 group"
+              style={{ left: `${(m.predicted_arrival_minutes / maxEta) * 100}%` }}
+            >
+              <div className={`w-2 h-2 rounded-full ${meets ? 'bg-match shadow-glow-match' : 'bg-asset shadow-glow-asset'}`} />
+              <span className="absolute top-3 left-1/2 -translate-x-1/2 num text-[9px] text-ink-low whitespace-nowrap">
+                #{i + 1}
+              </span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

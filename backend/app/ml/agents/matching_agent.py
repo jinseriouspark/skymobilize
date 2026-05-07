@@ -11,7 +11,7 @@
 
 환경 변수:
   ANTHROPIC_API_KEY=sk-ant-api03-...   (필수, console.anthropic.com 발급)
-  ANTHROPIC_MODEL=claude-sonnet-4-20250514  (선택, 기본값 동일)
+  ANTHROPIC_MODEL=claude-sonnet-4-6  (선택, 기본값 동일)
   USE_MOCK_CLAUDE=true                  (선택, 룰베이스 fallback)
 
 예시 입력:
@@ -100,7 +100,7 @@ class ClaudeClient:
             or os.getenv('USE_MOCK_BEDROCK', 'false').lower() == 'true'
             or not api_key
         )
-        self.model = os.getenv('ANTHROPIC_MODEL', 'claude-sonnet-4-20250514')
+        self.model = os.getenv('ANTHROPIC_MODEL', 'claude-sonnet-4-6')
 
         if not self.use_mock:
             try:
