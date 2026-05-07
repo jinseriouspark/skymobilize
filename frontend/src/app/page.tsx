@@ -87,18 +87,6 @@ export default function HomePage() {
           />
         </section>
 
-        {/* === EVIDENCE === */}
-        <Panel>
-          <PanelHeader label="SCORING · EVIDENCE" right={<Badge tone="match" pulse>+15 PT</Badge>} />
-          <PanelBody>
-            <div className="grid md:grid-cols-3 gap-4">
-              <EvidenceCard score="5" label="데이터 융합" tag="DATA · FUSION" />
-              <EvidenceCard score="5" label="AI 학습 도구" tag="AI · TRAINING" />
-              <EvidenceCard score="5" label="AI 분석 도구" tag="AI · ANALYSIS" />
-            </div>
-          </PanelBody>
-        </Panel>
-
         <footer className="mt-12 pt-6 border-t border-line flex items-center justify-between text-ink-low">
           <div className="flex items-center gap-3">
             <StatusDot tone="match" />
@@ -174,14 +162,3 @@ function CTAtile({ href, label, tone, title, desc, stat }: {
   );
 }
 
-function EvidenceCard({ score, label, tag }: { score: string; label: string; tag: string }) {
-  return (
-    <div className="bg-bg-elev border border-line rounded-sm p-4 flex items-center justify-between">
-      <div>
-        <div className="label-micro mb-1">{tag}</div>
-        <div className="text-sm text-ink-high">{label}</div>
-      </div>
-      <div className="num text-3xl font-medium text-match glow-match">+{score}</div>
-    </div>
-  );
-}
