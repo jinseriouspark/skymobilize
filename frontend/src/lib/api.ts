@@ -40,6 +40,13 @@ export interface Scenario {
   primary_agency: { id: number; code: string; short_name: string } | null;
 }
 
+export interface TrustBreakdown {
+  score?: number;
+  grade?: string;
+  components?: Record<string, number>;
+  top_drivers?: string[];
+}
+
 export interface MatchedOperator {
   operator_id: number;
   operator_name: string;
@@ -49,8 +56,26 @@ export interface MatchedOperator {
   confidence_low: number | null;
   confidence_high: number | null;
   meets_golden_time: boolean;
+  trust_grade: string;
+  trust_score: number;
+  trust_breakdown: TrustBreakdown;
   reasons: string[];
   component_scores: Record<string, number>;
+}
+
+export interface ImpactPayload {
+  affected_population_thousand: number;
+  tier: string;
+  score: number;
+  radius_km: number;
+  hour_factor: number;
+  contributing_regions: Array<{
+    region: string;
+    distance_km: number;
+    population_thousand: number;
+    contribution_thousand: number;
+  }>;
+  data_sources: string[];
 }
 
 export interface MatchResponse {
@@ -59,6 +84,7 @@ export interface MatchResponse {
   total_candidates: number;
   matched_count: number;
   matchings: MatchedOperator[];
+  impact?: ImpactPayload;
   metadata: {
     data_fusion: {
       fusion_count: number;

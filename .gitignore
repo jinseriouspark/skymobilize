@@ -80,6 +80,9 @@ build/
 .tmp/
 tmp/
 
+# === 공모전 기획서 (본명·이메일 포함, 외부 노출 차단) ===
+COMPETITION_PROPOSAL.md
+
 # === 옛 작업 백업 ===
 skymobilize_w3_part1/
 

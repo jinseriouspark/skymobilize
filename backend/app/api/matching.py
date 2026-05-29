@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.db.models import Scenario, Operator, Persona, Matching
 from app.services.matching_service import calculate_match_score, MatchResult
+from app.services.impact_service import estimate_impact
 
 
 router = APIRouter(prefix="/scenarios", tags=["matching"])
@@ -36,6 +37,9 @@ class MatchedOperator(BaseModel):
     confidence_low: Optional[float]
     confidence_high: Optional[float]
     meets_golden_time: bool
+    trust_grade: str
+    trust_score: float
+    trust_breakdown: dict
     reasons: list[str]
     component_scores: dict
 
@@ -46,6 +50,7 @@ class MatchResponse(BaseModel):
     total_candidates: int
     matched_count: int
     matchings: list[MatchedOperator]
+    impact: dict = {}        # K-MaaS 결합 영향권 추정
     metadata: dict = {}      # 🎯 가점: 데이터 융합 추적
 
 
@@ -57,12 +62,12 @@ class MatchResponse(BaseModel):
              description="""
 시나리오 ID에 대해 등록된 사업자 중 적합한 후보를 반환합니다.
 
-**알고리즘** (가중 합산):
-- 능력 매칭: 50%
+**알고리즘** (5개 지표 가중 합산):
+- 능력 매칭: 35%
 - 거리: 20%
 - 골든타임 충족: 20%
+- 신뢰등급 (TRUST_MODEL): 20%
 - 가용성: 5%
-- 이력: 5%
 
 **응답 시간 목표**: 3초 이내 (사업자 6,493명 기준).
 """)
@@ -117,6 +122,9 @@ async def match_scenario(
             "capabilities": op.capabilities,
             "is_active": op.is_active,
             "completed_missions": op.completed_missions,
+            "trust_score": op.trust_score,
+            "trust_grade": op.trust_grade,
+            "trust_breakdown": op.trust_breakdown,
         }
         result = calculate_match_score(scenario_dict, op_dict)
         if result.fitness_score >= payload.min_fitness_score:
@@ -162,7 +170,24 @@ async def match_scenario(
 
     await db.commit()
 
-    # 6. Response (메타데이터 포함 - 가점 추적)
+    # 6. K-MaaS 영향권 추정
+    impact = estimate_impact(
+        latitude=float(scenario.latitude),
+        longitude=float(scenario.longitude),
+        occurred_at=scenario.occurred_at,
+        disaster_type=scenario.type,
+    )
+    impact_payload = {
+        "affected_population_thousand": impact.affected_population_thousand,
+        "tier": impact.impact_tier,
+        "score": impact.score,
+        "radius_km": impact.radius_km,
+        "hour_factor": impact.hour_factor,
+        "contributing_regions": impact.contributing_regions,
+        "data_sources": impact.data_sources,
+    }
+
+    # 7. Response (메타데이터 포함 - 가점 추적)
     from app.data.fusion_catalog import FusionCatalog, DEFAULT_MATCHING_SOURCES
 
     return MatchResponse(
@@ -179,13 +204,17 @@ async def match_scenario(
             confidence_low=r.confidence_low,
             confidence_high=r.confidence_high,
             meets_golden_time=r.meets_golden_time,
+            trust_grade=r.trust_grade,
+            trust_score=r.trust_score,
+            trust_breakdown=r.trust_breakdown,
             reasons=r.reasons,
             component_scores=r.component_scores,
         ) for r in top_results],
+        impact=impact_payload,
         metadata={
             "data_fusion": FusionCatalog.for_matching(DEFAULT_MATCHING_SOURCES),
-            "algorithm": "weighted_sum",
-            "weights": {"capability": 0.5, "distance": 0.2,
-                         "goldentime": 0.2, "availability": 0.05, "history": 0.05},
+            "algorithm": "weighted_sum_6axis",
+            "weights": {"capability": 0.35, "distance": 0.20,
+                         "goldentime": 0.20, "trust": 0.20, "availability": 0.05},
         },
     )

@@ -15,11 +15,17 @@ W1 패키지 골격을 보강한 실제 실행 가능 버전.
 import argparse
 import csv
 import json
+import os
 import random
 import sys
 from collections import Counter
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from typing import Optional
+
+# backend 경로 추가 (trust_service import용)
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_HERE, '..', 'backend'))
+from app.services.trust_service import compute_trust, TrustInputs
 
 
 # ===== 분포 (docs/05_DATA_SPEC.md) =====
@@ -90,6 +96,9 @@ class Operator:
     scale: str
     completed_missions: int
     persona_id: int
+    trust_score: float = 0.0
+    trust_grade: str = 'C'
+    trust_breakdown: Optional[dict] = None
 
 
 @dataclass
@@ -185,6 +194,29 @@ def generate_operator(idx: int, rng: random.Random) -> Operator:
 
     persona_id = assign_persona(drones, capabilities, scale, completed, region)
 
+    # ===== 신뢰등급 라벨 (TRUST_MODEL.md) =====
+    # 다부처 결합 시뮬레이션 — 규모·이력·페르소나에 상관관계 부여
+    base_quality = {'solo': 0.4, 'small': 0.6, 'mid': 0.75}[scale]
+    quality_jitter = rng.gauss(0, 0.15)
+    quality = max(0.05, min(1.0, base_quality + quality_jitter))
+
+    flight_hours = max(0, completed * rng.uniform(8, 18) + rng.gauss(0, 30))
+    incident_count = max(0, int(round(rng.gauss((1 - quality) * 2.5, 0.8))))
+    violations = max(0, int(round(rng.gauss((1 - quality) * 1.8, 0.5))))
+    avg_resp = max(3, rng.gauss(20 - quality * 12, 4))
+    perf_rating = max(1.0, min(5.0, 2.5 + quality * 2.2 + rng.gauss(0, 0.3)))
+    biz_age = max(0.1, rng.gauss(quality * 4 + 0.5, 1.2))
+
+    trust = compute_trust(TrustInputs(
+        flight_hours_total=flight_hours,
+        incident_count_3y=incident_count,
+        airspace_violations=violations,
+        completed_missions=completed,
+        avg_response_minutes=avg_resp,
+        performance_avg=perf_rating,
+        business_age_years=biz_age,
+    ))
+
     return Operator(
         business_number=fake_business_number(idx + 100),
         name=fake_company_name(rng, region) + str(idx % 99 + 1),
@@ -197,6 +229,9 @@ def generate_operator(idx: int, rng: random.Random) -> Operator:
         scale=scale,
         completed_missions=completed,
         persona_id=persona_id,
+        trust_score=trust['score'],
+        trust_grade=trust['grade'],
+        trust_breakdown=trust,
     )
 
 
@@ -230,19 +265,23 @@ def output_sql(operators: list[Operator], scenarios: list[Scenario], out):
     out.write("BEGIN;\n\n")
 
     # Operators
-    out.write(f"-- {len(operators)}명 operators\n")
+    out.write(f"-- {len(operators)}명 operators (with trust grade)\n")
     for op in operators:
+        breakdown_json = json.dumps(op.trust_breakdown or {}, ensure_ascii=False)
+        breakdown_sql = breakdown_json.replace("'", "''")
         out.write(
             "INSERT INTO operators "
             "(business_number, name, region, region_detail, latitude, longitude, "
-            "drones, capabilities, scale, completed_missions, persona_id) VALUES "
+            "drones, capabilities, scale, completed_missions, persona_id, "
+            "trust_score, trust_grade, trust_breakdown) VALUES "
             f"('{op.business_number}', "
             f"'{op.name.replace(chr(39), chr(39)+chr(39))}', "
             f"'{op.region}', '{op.region_detail}', "
             f"{op.latitude}, {op.longitude}, "
             f"{to_pg_array(op.drones)}, "
             f"{to_pg_array(op.capabilities)}, "
-            f"'{op.scale}', {op.completed_missions}, {op.persona_id}) "
+            f"'{op.scale}', {op.completed_missions}, {op.persona_id}, "
+            f"{op.trust_score}, '{op.trust_grade}', '{breakdown_sql}'::jsonb) "
             "ON CONFLICT (business_number) DO NOTHING;\n"
         )
 
@@ -269,7 +308,8 @@ def output_csv(operators: list[Operator], out):
     writer = csv.writer(out)
     writer.writerow(['business_number', 'name', 'region', 'region_detail',
                      'latitude', 'longitude', 'drones', 'capabilities',
-                     'scale', 'completed_missions', 'persona_id'])
+                     'scale', 'completed_missions', 'persona_id',
+                     'trust_score', 'trust_grade'])
     for op in operators:
         writer.writerow([
             op.business_number, op.name, op.region, op.region_detail,
@@ -277,6 +317,7 @@ def output_csv(operators: list[Operator], out):
             json.dumps(op.drones, ensure_ascii=False),
             json.dumps(op.capabilities, ensure_ascii=False),
             op.scale, op.completed_missions, op.persona_id,
+            op.trust_score, op.trust_grade,
         ])
 
 
@@ -325,6 +366,15 @@ def verify_distribution(operators: list[Operator]) -> bool:
     for pid in range(1, 11):
         cnt = persona_actual[pid]
         print(f"  {pid:2d}. {PERSONA_CODES[pid]:20s} {cnt:4d}명 ({cnt/n:.1%})")
+
+    # 신뢰등급 분포 (TRUST_MODEL.md 기대치: S 8% / A 22% / B 35% / C 25% / D 10%)
+    grade_actual = Counter(op.trust_grade for op in operators)
+    print("\n신뢰등급 분포:")
+    expected = {'S': 0.08, 'A': 0.22, 'B': 0.35, 'C': 0.25, 'D': 0.10}
+    for grade in ['S', 'A', 'B', 'C', 'D']:
+        cnt = grade_actual[grade]
+        pct = cnt / n
+        print(f"  {grade}: {cnt:4d}명 ({pct:.1%}, 기대 {expected[grade]:.0%})")
 
     return all_ok
 

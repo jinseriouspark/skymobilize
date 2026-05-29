@@ -69,6 +69,10 @@ class Operator(Base):
         Integer, ForeignKey('personas.id', ondelete='SET NULL'))
     persona_score: Mapped[Optional[float]] = mapped_column(Float)
 
+    trust_score: Mapped[Optional[float]] = mapped_column(Float)
+    trust_grade: Mapped[Optional[str]] = mapped_column(String(1))
+    trust_breakdown: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
+
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),

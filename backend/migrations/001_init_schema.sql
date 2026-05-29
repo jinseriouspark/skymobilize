@@ -70,6 +70,11 @@ CREATE TABLE IF NOT EXISTS operators (
   persona_id      INTEGER REFERENCES personas(id) ON DELETE SET NULL,
   persona_score   FLOAT,
 
+  -- 신뢰등급 (TRUST_MODEL.md — 다부처 데이터 결합 산출)
+  trust_score     FLOAT,                                  -- 0.0 ~ 1.0
+  trust_grade     VARCHAR(1),                             -- S/A/B/C/D
+  trust_breakdown JSONB NOT NULL DEFAULT '{}'::jsonb,     -- 4축 컴포넌트 + 드라이버
+
   -- 활성 상태
   is_active       BOOLEAN NOT NULL DEFAULT true,
 
@@ -81,6 +86,7 @@ CREATE INDEX IF NOT EXISTS idx_operators_region ON operators(region);
 CREATE INDEX IF NOT EXISTS idx_operators_persona ON operators(persona_id);
 CREATE INDEX IF NOT EXISTS idx_operators_active ON operators(is_active);
 CREATE INDEX IF NOT EXISTS idx_operators_coords ON operators(latitude, longitude);
+CREATE INDEX IF NOT EXISTS idx_operators_trust_grade ON operators(trust_grade);
 -- 능력 검색 GIN 인덱스 (JSONB 검색 빠름)
 CREATE INDEX IF NOT EXISTS idx_operators_capabilities ON operators USING GIN (capabilities);
 

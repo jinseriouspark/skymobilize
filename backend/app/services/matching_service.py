@@ -6,13 +6,15 @@ AUDMAKER 페르소나 매칭 엔진의 드론 버전.
 from dataclasses import dataclass
 from math import radians, sin, cos, sqrt, atan2
 
-# 매칭 가중치 (docs/06_ML_SPEC.md)
+# 매칭 가중치 — 5개 지표 (TRUST_MODEL.md 통합으로 history 흡수)
+# capability·distance·goldentime은 0.6 합으로 유지, trust 0.20 신설,
+# availability·history는 trust에 흡수돼 비중 축소.
 WEIGHTS = {
-    'capability':  0.50,
+    'capability':  0.35,
     'distance':    0.20,
     'goldentime':  0.20,
+    'trust':       0.20,
     'availability': 0.05,
-    'history':     0.05,
 }
 
 MAX_DISTANCE_KM = 100  # 100km 이상은 거리 점수 0
@@ -28,6 +30,9 @@ class MatchResult:
     confidence_low: float
     confidence_high: float
     meets_golden_time: bool
+    trust_grade: str
+    trust_score: float
+    trust_breakdown: dict
     reasons: list[str]
     component_scores: dict[str, float]
 
@@ -60,7 +65,8 @@ def _goldentime_score(predicted_minutes: float, golden_time: int) -> float:
     return max(0.0, 1.0 - overtime / 30)
 
 
-def _generate_reasons(scores: dict, operator: dict, distance_km: float, scenario: dict) -> list[str]:
+def _generate_reasons(scores: dict, operator: dict, distance_km: float,
+                       scenario: dict, trust_grade: str) -> list[str]:
     reasons = [f"거리 {distance_km:.1f}km"]
     op_caps = operator.get('capabilities', [])
     required = scenario.get('required_capabilities', [])
@@ -80,9 +86,10 @@ def _generate_reasons(scores: dict, operator: dict, distance_km: float, scenario
     if scores['capability'] > 0.8 and operator.get('persona_name'):
         reasons.append(f"{operator['persona_name']} 페르소나")
 
-    completed = operator.get('completed_missions', 0)
-    if completed > 5:
-        reasons.append(f"이행 이력 {completed}회")
+    if trust_grade in ('S', 'A'):
+        reasons.append(f"신뢰등급 {trust_grade}")
+    elif trust_grade == 'D':
+        reasons.append(f"⚠ 신뢰등급 D (검토 필요)")
 
     return reasons
 
@@ -114,14 +121,16 @@ def calculate_match_score(scenario: dict, operator: dict, goldentime_predictor=N
     meets_golden_time = predicted <= golden_time
 
     availability_score = 1.0 if operator.get('is_active', True) else 0
-    history_score = min(1.0, operator.get('completed_missions', 0) / 10)
+    trust_score = float(operator.get('trust_score') or 0)
+    trust_grade = operator.get('trust_grade') or 'C'
+    trust_breakdown = operator.get('trust_breakdown') or {}
 
     component_scores = {
         'capability':  capability_score,
         'distance':    distance_score,
         'goldentime':  goldentime_score,
+        'trust':       trust_score,
         'availability': availability_score,
-        'history':     history_score,
     }
     final_score = sum(WEIGHTS[k] * v for k, v in component_scores.items()) * 100
 
@@ -134,7 +143,10 @@ def calculate_match_score(scenario: dict, operator: dict, goldentime_predictor=N
         confidence_low=round(low, 1),
         confidence_high=round(high, 1),
         meets_golden_time=meets_golden_time,
-        reasons=_generate_reasons(component_scores, operator, distance_km, scenario),
+        trust_grade=trust_grade,
+        trust_score=trust_score,
+        trust_breakdown=trust_breakdown,
+        reasons=_generate_reasons(component_scores, operator, distance_km, scenario, trust_grade),
         component_scores=component_scores,
     )
 

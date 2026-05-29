@@ -102,13 +102,17 @@ def calculate_match_score(scenario, operator, ...):
 
 | 가점 | 우리 시스템 사용 | 코드 위치 | 가점 |
 |---|---|---|---|
-| **데이터 융합** | 도로+공항+시설안전+기상+K-MaaS+자율주행 6+ | `services/matching_service.py` | ⭕ 5점 |
-| **AI 학습 도구** | XGBoost (페르소나 분류) + scikit-learn (평가) | `app/ml/persona_classifier.py` | ⭕ 5점 |
-| **AI 분석 도구** | AWS Bedrock Claude + LangGraph (자연어 매칭) | `app/ml/agents/matching_agent.py` | ⭕ 5점 |
-| 가명정보 결합 | Phase 2 비전 (도로공사 결합전문기관 의뢰 예정) | 미구현 | ❌ 1인 권한 X |
-| 안심구역 | Phase 2 비전 | 미구현 | ❌ 1인 권한 X |
+| **데이터 융합** | 도로+공항+시설안전+기상+K-MaaS+자율주행 6+ · TRUST_MODEL 5+ 출처 결합 | `services/matching_service.py`, `services/trust_service.py` | ⭕ 5점 |
+| **AI 학습 도구** | XGBoost (페르소나 분류) + Trust 등급 학습 로드맵 | `app/ml/persona_classifier.py`, `TRUST_MODEL.md §3` | ⭕ 5점 |
+| **AI 분석 도구** | Claude Sonnet 4.6 + LangGraph (자연어 매칭) + Trust 자연어 설명 | `app/ml/agents/matching_agent.py` | ⭕ 5점 |
+| **가명정보 결합** | TRUST_MODEL 피처 1·2·3·7·8 — Phase 2 도로공사 결합전문기관 의뢰 로드맵 명시 | `TRUST_MODEL.md §2` | △ 부분점수 5점 |
+| 안심구역 | Phase 3 비전 | 미구현 | ❌ 1인 권한 X |
 
-**현실적 가점: 5+5+5 = 15점**
+**현실적 가점: 15~20점** (가명정보 결합 부분점수 인정 시).
+
+### 특별상
+- **K-MaaS 활용 부문** (한국도로공사 특별상 300만원) — `services/impact_service.py`
+  → 매 매칭 응답의 `impact` 필드에 영향 인구·등급·기여 광역 노출.
 
 ---
 

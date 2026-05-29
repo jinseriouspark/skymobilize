@@ -26,7 +26,7 @@ def gangwon_wildfire_scenario():
 
 @pytest.fixture
 def perfect_match_operator():
-    """완벽 매칭 사업자: 가까움 + 모든 능력"""
+    """완벽 매칭 사업자: 가까움 + 모든 능력 + S급 신뢰"""
     return {
         "id": 1,
         "name": "강원드론컴퍼니",
@@ -36,12 +36,15 @@ def perfect_match_operator():
         "capabilities": ["night", "fire", "weather"],
         "is_active": True,
         "completed_missions": 12,
+        "trust_score": 0.92,
+        "trust_grade": "S",
+        "trust_breakdown": {},
     }
 
 
 @pytest.fixture
 def far_unfit_operator():
-    """먼 사업자 + 능력 부족"""
+    """먼 사업자 + 능력 부족 + 낮은 신뢰"""
     return {
         "id": 2,
         "name": "부산영상드론",
@@ -51,6 +54,9 @@ def far_unfit_operator():
         "capabilities": ["video"],
         "is_active": True,
         "completed_missions": 3,
+        "trust_score": 0.45,
+        "trust_grade": "C",
+        "trust_breakdown": {},
     }
 
 
@@ -66,6 +72,9 @@ def medium_match_operator():
         "capabilities": ["night", "inspect"],
         "is_active": True,
         "completed_missions": 8,
+        "trust_score": 0.72,
+        "trust_grade": "A",
+        "trust_breakdown": {},
     }
 
 
@@ -94,7 +103,7 @@ class TestPerfectMatch:
         result = calculate_match_score(gangwon_wildfire_scenario, perfect_match_operator)
         assert any("야간" in r for r in result.reasons)
         assert any("산불" in r for r in result.reasons)
-        assert any("이행 이력" in r for r in result.reasons)
+        assert any("신뢰등급" in r for r in result.reasons)
 
 
 class TestUnfitMatch:
@@ -150,9 +159,27 @@ class TestEdgeCases:
             "latitude": 37.4, "longitude": 128.4,
             "capabilities": ["night", "fire"],
             "is_active": False, "completed_missions": 5,
+            "trust_score": 0.7, "trust_grade": "A", "trust_breakdown": {},
         }
         result = calculate_match_score(gangwon_wildfire_scenario, op)
         assert result.component_scores['availability'] == 0
+
+
+class TestTrust:
+    def test_trust_pulled_through_to_result(self, gangwon_wildfire_scenario,
+                                              perfect_match_operator):
+        result = calculate_match_score(gangwon_wildfire_scenario, perfect_match_operator)
+        assert result.trust_grade == "S"
+        assert result.trust_score == 0.92
+
+    def test_higher_trust_beats_equal_match(self, gangwon_wildfire_scenario,
+                                              perfect_match_operator):
+        """동일 거리·능력일 때 신뢰등급 높은 쪽이 우위"""
+        low_trust = {**perfect_match_operator, "id": 99,
+                      "trust_score": 0.40, "trust_grade": "D"}
+        high = calculate_match_score(gangwon_wildfire_scenario, perfect_match_operator)
+        low = calculate_match_score(gangwon_wildfire_scenario, low_trust)
+        assert high.fitness_score > low.fitness_score
 
 
 if __name__ == '__main__':

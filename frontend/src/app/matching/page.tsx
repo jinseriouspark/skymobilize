@@ -17,13 +17,13 @@ import {
 
 type AlertPhase = 'idle' | 'incoming' | 'dispatching' | 'authorized';
 
-const Globe3D = dynamic(() => import('@/components/Globe3D'), {
+const Globe3D = dynamic(() => import('@/components/VWorldMap3D'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full bg-bg-base flex items-center justify-center">
       <div className="text-center">
         <div className="font-mono text-xs uppercase tracking-cockpit text-drone animate-pulse">
-          INITIALIZING · GLOBE
+          INITIALIZING · VWORLD 3D
         </div>
       </div>
     </div>
@@ -301,6 +301,9 @@ export default function MatchingPage() {
                     <Stat label="FUSION" value={matching.metadata.data_fusion.fusion_count} unit="SRC" size="sm" tone="drone" />
                   </div>
 
+                  {/* K-MaaS Impact (특별상 직격) */}
+                  {matching.impact && <ImpactCard impact={matching.impact} />}
+
                   {/* Golden Time Timeline */}
                   {selected && (
                     <GoldenTimeline
@@ -391,8 +394,24 @@ const COMPONENT_LABELS: Record<string, string> = {
   capability: 'CAP',
   distance: 'DST',
   goldentime: 'GT',
+  trust: 'TRUST',
   availability: 'AVL',
-  history: 'HIS',
+};
+
+const TRUST_GRADE_TONE: Record<string, { bg: string; text: string; border: string }> = {
+  S: { bg: 'bg-match/10', text: 'text-match', border: 'border-match/50' },
+  A: { bg: 'bg-match/10', text: 'text-match', border: 'border-match/30' },
+  B: { bg: 'bg-asset/10', text: 'text-asset', border: 'border-asset/30' },
+  C: { bg: 'bg-asset/10', text: 'text-asset', border: 'border-asset/30' },
+  D: { bg: 'bg-danger/10', text: 'text-danger', border: 'border-danger/40' },
+};
+
+const IMPACT_TIER_LABEL: Record<string, { label: string; tone: 'danger' | 'warn' | 'neutral' }> = {
+  CATASTROPHIC: { label: '광역 재해', tone: 'danger' },
+  SEVERE:       { label: '중대', tone: 'danger' },
+  HIGH:         { label: '높음', tone: 'warn' },
+  MODERATE:     { label: '보통', tone: 'warn' },
+  LOW:          { label: '국지', tone: 'neutral' },
 };
 
 function MatchCard({ match, rank, goldenTime }: {
@@ -431,7 +450,10 @@ function MatchCard({ match, rank, goldenTime }: {
 
       <div className="flex items-center justify-between text-[11px] mb-2.5">
         <span className="text-ink-mid font-mono truncate">{match.persona_name}</span>
-        <Badge tone={tone}>{meets ? 'IN GT' : 'OVER'}</Badge>
+        <div className="flex items-center gap-1.5">
+          <TrustBadge grade={match.trust_grade} />
+          <Badge tone={tone}>{meets ? 'IN GT' : 'OVER'}</Badge>
+        </div>
       </div>
 
       {/* ETA confidence interval bar (vs golden time) */}
@@ -467,9 +489,21 @@ function MatchCard({ match, rank, goldenTime }: {
         </div>
       </div>
 
-      {/* Component scores 5-bar */}
+      {/* Trust breakdown (S/A 만 펼침) */}
+      {(match.trust_grade === 'S' || match.trust_grade === 'A') && match.trust_breakdown?.top_drivers && match.trust_breakdown.top_drivers.length > 0 && (
+        <div className="pb-2 mb-2 border-b border-line">
+          <div className="label-micro mb-1">TRUST · DRIVERS</div>
+          <div className="flex flex-col gap-0.5">
+            {match.trust_breakdown.top_drivers.slice(0, 3).map((d, i) => (
+              <span key={i} className="text-[10px] font-mono text-ink-mid">· {d}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Component scores 5-bar (history 흡수 후 5개 지표) */}
       <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-line">
-        {['capability', 'distance', 'goldentime', 'availability', 'history'].map((key) => {
+        {['capability', 'distance', 'goldentime', 'trust', 'availability'].map((key) => {
           const v = cs[key] ?? 0;
           const high = v >= 0.7;
           const mid = v >= 0.4;
@@ -501,6 +535,56 @@ function MatchCard({ match, rank, goldenTime }: {
             <span key={i} className="text-[10px] font-mono text-ink-low">
               · {r}
             </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TrustBadge({ grade }: { grade: string }) {
+  const t = TRUST_GRADE_TONE[grade] || TRUST_GRADE_TONE.C;
+  return (
+    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 border rounded-sm font-mono text-[10px] uppercase tracking-cockpit ${t.bg} ${t.text} ${t.border}`}>
+      <span className="opacity-60">TRUST</span>
+      <span className="font-semibold">{grade}</span>
+    </span>
+  );
+}
+
+function ImpactCard({ impact }: { impact: NonNullable<MatchResponse['impact']> }) {
+  const tier = IMPACT_TIER_LABEL[impact.tier] || IMPACT_TIER_LABEL.LOW;
+  const pop = impact.affected_population_thousand;
+  const popDisplay = pop >= 10000
+    ? `${(pop / 10000).toFixed(1)}M`
+    : pop >= 1000
+    ? `${(pop / 1000).toFixed(0)}K천명`
+    : `${pop.toFixed(0)}천명`;
+
+  return (
+    <div className="bg-bg-elev border border-line rounded-sm p-3 space-y-2">
+      <div className="flex items-center justify-between">
+        <span className="label-micro">K-MaaS · IMPACT</span>
+        <Badge tone={tier.tone}>{tier.label}</Badge>
+      </div>
+      <div className="flex items-baseline gap-2">
+        <span className="num text-lg font-semibold text-ink-high">{popDisplay}</span>
+        <span className="text-[10px] font-mono text-ink-low">영향 인구 추정</span>
+      </div>
+      <div className="flex items-center gap-3 text-[10px] font-mono text-ink-mid">
+        <span>반경 {impact.radius_km}km</span>
+        <span>·</span>
+        <span>시간보정 ×{impact.hour_factor.toFixed(2)}</span>
+        <span>·</span>
+        <span className="num">score {impact.score.toFixed(2)}</span>
+      </div>
+      {impact.contributing_regions.length > 0 && (
+        <div className="pt-1.5 border-t border-line flex flex-col gap-0.5">
+          {impact.contributing_regions.slice(0, 3).map((r) => (
+            <div key={r.region} className="flex items-center justify-between text-[10px] font-mono">
+              <span className="text-ink-mid">{r.region} <span className="text-ink-low">{r.distance_km}km</span></span>
+              <span className="num text-ink-high">{r.contribution_thousand.toFixed(0)}천명</span>
+            </div>
           ))}
         </div>
       )}
